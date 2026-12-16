@@ -21,6 +21,10 @@ export default function ApplicationsPage() {
   const [error, setError] = useState("");
   // null = form closed, {} = adding a new one, an application = editing it
   const [editing, setEditing] = useState(null);
+  // What a screen reader is told after a card moves or is deleted. Both
+  // change the board somewhere other than where the key was pressed, so
+  // without this they are silent.
+  const [announcement, setAnnouncement] = useState("");
   const addButtonRef = useRef(null);
   // Where keyboard focus goes after the form closes: the Edit button of the
   // card that was being edited, or the Add button.
@@ -82,6 +86,10 @@ export default function ApplicationsPage() {
     try {
       const { application } = await applicationsApi.setStatus(id, status);
       replaceApplication(application);
+      // Covers the Move to buttons and a drop, since both land here.
+      setAnnouncement(
+        `${application.company} ${application.role} moved to ${status}.`,
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -96,6 +104,9 @@ export default function ApplicationsPage() {
       await applicationsApi.remove(application._id);
       setApplications((current) =>
         current.filter((a) => a._id !== application._id),
+      );
+      setAnnouncement(
+        `${application.role} application at ${application.company} deleted.`,
       );
       // The deleted card (and its buttons) are gone, so keep focus nearby.
       if (editing?._id === application._id) closeForm();
@@ -124,6 +135,13 @@ export default function ApplicationsPage() {
           </button>
         )}
       </div>
+      {/* Rendered on every pass, empty until there is something to say. A
+          live region that is inserted at the same moment as its text is not
+          reliably announced. */}
+      <p className="visually-hidden" role="status">
+        {announcement}
+      </p>
+
       <p className="applications-count muted">
         {loading
           ? "Loading…"
