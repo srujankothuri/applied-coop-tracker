@@ -6,7 +6,14 @@
 - **Demo video**: https://youtu.be/7AXJjcRzH2I
 - **Slides**: https://docs.google.com/presentation/d/1sHqLEOZx_vopunMsvHNZkUDvcXLVi7biIN39tax8u2Y/edit?usp=sharing
 - **Usability study reports**: https://drive.google.com/drive/folders/1mLO0sh8hTaQ474DVbrvlCGm3ZSbpUzbK?usp=sharing
+## Demo login
 
+The application tracker is private to each account, so use a seeded demo account to see it with data:
+
+- Username: `kavya` (also `daniel` or `arun`)
+- Password: `CoopTracking273*`
+
+These accounts and all their data are synthetic
 ## Authors
 
 - **Kothuri Venkata Srujan**: Application Tracker (users, Passport authentication, applications collection, status board)
