@@ -62,6 +62,14 @@ function randomDate(start, end) {
   );
 }
 
+// Seeded dates are measured back from the day the seed runs, not written as
+// fixed calendar dates. A fixed window ages: the Insights chart covers the
+// last 12 weeks, so once the newest seeded application is more than 12 weeks
+// old the chart in a demo account is empty and the feature looks broken.
+const SEEDED_AT = new Date();
+const daysBeforeSeed = (days) =>
+  new Date(SEEDED_AT.getTime() - days * 24 * 60 * 60 * 1000);
+
 function weightedPick(weights) {
   let roll = random() * weights.reduce((sum, [, w]) => sum + w, 0);
   for (const [value, weight] of weights) {
@@ -83,7 +91,7 @@ async function seedUsers(db, password) {
   const docs = CONTRIBUTORS.map((user) => ({
     ...user,
     passwordHash,
-    createdAt: new Date("2026-08-01T12:00:00Z"),
+    createdAt: daysBeforeSeed(120),
   }));
   const result = await db.collection("users").insertMany(docs);
   return docs.map((doc, i) => ({ ...doc, _id: result.insertedIds[i] }));
@@ -92,8 +100,9 @@ async function seedUsers(db, password) {
 function buildQuestions(users) {
   const topics = Object.keys(BASE_QUESTIONS);
   const arun = users.find((u) => u.username === "arun");
-  const start = new Date("2025-06-01T00:00:00Z");
-  const end = new Date("2026-11-01T00:00:00Z");
+  // About seventeen months of shared questions, ending today.
+  const start = daysBeforeSeed(520);
+  const end = SEEDED_AT;
 
   return Array.from({ length: QUESTION_COUNT }, () => {
     const topic = pick(topics);
@@ -120,8 +129,10 @@ function buildQuestions(users) {
 
 function buildApplications(users) {
   const counts = { kavya: 40, daniel: 60, arun: 50 };
-  const start = new Date("2026-08-01T00:00:00Z");
-  const end = new Date("2026-11-01T00:00:00Z");
+  // Three months of applications, ending today, so every one of the twelve
+  // weeks the Insights chart draws has data in it.
+  const start = daysBeforeSeed(90);
+  const end = SEEDED_AT;
   const statusWeights = [
     [APPLICATION_STATUSES[0], 45],
     [APPLICATION_STATUSES[1], 25],
